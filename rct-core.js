@@ -19,7 +19,20 @@ function clean(s={}){const m=Math.max(1,Math.min(99,Number(s.moderate)||25)),h=M
 function read(){try{return clean(JSON.parse(root.localStorage.getItem(KEY)||'{}'))}catch(e){return clean()}}
 function save(s){const v=clean(s);try{root.localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}return v}
 function category(p,s){if(!Number.isFinite(p))return 'Unavailable';return p<s.moderate?'Low':p<s.high?'Moderate':'High'}
-let lastCoverage={};function aggregate(s){const out={},coverage={};for(const r of ['AL','FL'])for(let i=0;i<24;i++){out[r+'_'+i]=null;coverage[r+'_'+i]={valid:0,total:0}}for(const h of timeline(s.date)){for(const seg of segments){const k=seg.region+'_'+h.slot,p=evaluate(seg,h.h,s).prob;coverage[k].total++;if(Number.isFinite(p)){coverage[k].valid++;out[k]=out[k]===null?p:Math.max(out[k],p)}}}lastCoverage=coverage;return out}
+// Experimental regional summary: coast-length weighted hourly mean, peak across the period.
+// Retain localized maximum and high-risk length fraction for scientific review.
+let lastCoverage={},lastRegional={};
+function aggregate(s){
+ const out={},coverage={},regional={};
+ for(const r of ['AL','FL'])for(let i=0;i<24;i++){const k=r+'_'+i;out[k]=null;coverage[k]={valid:0,total:0,validLength:0,totalLength:0};regional[k]={peak:null,highFraction:null,minimumHourlyCoverage:1,meanPeak:null}}
+ for(const h of timeline(s.date)){
+  const hourly={AL:{sum:0,length:0,total:0,high:0,peak:null},FL:{sum:0,length:0,total:0,high:0,peak:null}};
+  for(const seg of segments){const k=seg.region+'_'+h.slot,p=evaluate(seg,h.h,s).prob,w=seg.length,q=hourly[seg.region];if(!Number.isFinite(w)||w<=0)continue;coverage[k].total++;coverage[k].totalLength+=w;q.total+=w;if(Number.isFinite(p)){coverage[k].valid++;coverage[k].validLength+=w;q.sum+=p*w;q.length+=w;q.high+=p>=s.high?w:0;q.peak=q.peak===null?p:Math.max(q.peak,p)}}
+  for(const r of ['AL','FL']){const k=r+'_'+h.slot,q=hourly[r],v=regional[k],fraction=q.total?q.length/q.total:0;v.minimumHourlyCoverage=Math.min(v.minimumHourlyCoverage,fraction);if(q.length){v.peak=v.peak===null?q.peak:Math.max(v.peak,q.peak);const hf=q.high/q.length;v.highFraction=v.highFraction===null?hf:Math.max(v.highFraction,hf);const mean=q.sum/q.length;v.meanPeak=v.meanPeak===null?mean:Math.max(v.meanPeak,mean)}}
+ }
+ for(const k of Object.keys(out))if(regional[k].minimumHourlyCoverage>=.8)out[k]=regional[k].meanPeak;
+ lastCoverage=coverage;lastRegional=regional;return out
+}
 function readOverrides(date){try{const a=JSON.parse(root.localStorage.getItem(OV)||'{}');return a[date]||{}}catch(e){return {}}}
 function saveOverrides(date,values){try{const a=JSON.parse(root.localStorage.getItem(OV)||'{}');a[date]=values;root.localStorage.setItem(OV,JSON.stringify(a))}catch(e){}}
 
@@ -70,5 +83,5 @@ function evaluate(s,h,state){return state.mode==='live'?liveCalc(s,h,state):calc
 function liveStatus(date){const x=live?.date===date?live:null;return x?{fetched:x.fetched,nwps:x.nwps?{generated:x.nwps.generated,cycle:x.nwps.cycle}:null,rows:x.rows.map(r=>({name:r.name,updated:r.updated,error:r.error,station:r.station,units:r.units,fields:Object.fromEntries(['hs','dir','period','wind','tide'].map(k=>[k,r.values.filter(v=>Number.isFinite(v[k])).length]))}))}:null}
 function reloadSnapshot(){try{live=JSON.parse(root.localStorage.getItem(LIVE_KEY)||'null')}catch(e){}}
 
-root.RCT={get coverage(){return lastCoverage},evaluate,loadLive,liveStatus,reloadSnapshot,LIVE_KEY,loadGeometry,get geometrySource(){return geometrySource},FT,paths,segments,calc,clean,read,save,category,timeline,aggregate,readOverrides,saveOverrides,KEY,OV,zone,dateOf};
+root.RCT={get regional(){return lastRegional},get coverage(){return lastCoverage},evaluate,loadLive,liveStatus,reloadSnapshot,LIVE_KEY,loadGeometry,get geometrySource(){return geometrySource},FT,paths,segments,calc,clean,read,save,category,timeline,aggregate,readOverrides,saveOverrides,KEY,OV,zone,dateOf};
 })(globalThis);
