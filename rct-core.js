@@ -19,7 +19,7 @@ function clean(s={}){const m=Math.max(1,Math.min(99,Number(s.moderate)||25)),h=M
 function read(){try{return clean(JSON.parse(root.localStorage.getItem(KEY)||'{}'))}catch(e){return clean()}}
 function save(s){const v=clean(s);try{root.localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}return v}
 function category(p,s){if(!Number.isFinite(p))return 'Unavailable';return p<s.moderate?'Low':p<s.high?'Moderate':'High'}
-function aggregate(s){const out={};for(const r of ['AL','FL'])for(let i=0;i<24;i++)out[r+'_'+i]=null;for(const h of timeline(s.date)){for(const seg of segments){const k=seg.region+'_'+h.slot,p=evaluate(seg,h.h,s).prob;if(Number.isFinite(p))out[k]=out[k]===null?p:Math.max(out[k],p)}}return out}
+let lastCoverage={};function aggregate(s){const out={},coverage={};for(const r of ['AL','FL'])for(let i=0;i<24;i++){out[r+'_'+i]=null;coverage[r+'_'+i]={valid:0,total:0}}for(const h of timeline(s.date)){for(const seg of segments){const k=seg.region+'_'+h.slot,p=evaluate(seg,h.h,s).prob;coverage[k].total++;if(Number.isFinite(p)){coverage[k].valid++;out[k]=out[k]===null?p:Math.max(out[k],p)}}}lastCoverage=coverage;return out}
 function readOverrides(date){try{const a=JSON.parse(root.localStorage.getItem(OV)||'{}');return a[date]||{}}catch(e){return {}}}
 function saveOverrides(date,values){try{const a=JSON.parse(root.localStorage.getItem(OV)||'{}');a[date]=values;root.localStorage.setItem(OV,JSON.stringify(a))}catch(e){}}
 
@@ -68,5 +68,5 @@ function evaluate(s,h,state){return state.mode==='live'?liveCalc(s,h,state):calc
 function liveStatus(date){const x=live?.date===date?live:null;return x?{fetched:x.fetched,rows:x.rows.map(r=>({name:r.name,updated:r.updated,error:r.error,station:r.station,fields:Object.fromEntries(['hs','dir','period','wind','tide'].map(k=>[k,r.values.filter(v=>Number.isFinite(v[k])).length]))}))}:null}
 function reloadSnapshot(){try{live=JSON.parse(root.localStorage.getItem(LIVE_KEY)||'null')}catch(e){}}
 
-root.RCT={evaluate,loadLive,liveStatus,reloadSnapshot,LIVE_KEY,loadGeometry,get geometrySource(){return geometrySource},FT,paths,segments,calc,clean,read,save,category,timeline,aggregate,readOverrides,saveOverrides,KEY,OV,zone,dateOf};
+root.RCT={get coverage(){return lastCoverage},evaluate,loadLive,liveStatus,reloadSnapshot,LIVE_KEY,loadGeometry,get geometrySource(){return geometrySource},FT,paths,segments,calc,clean,read,save,category,timeline,aggregate,readOverrides,saveOverrides,KEY,OV,zone,dateOf};
 })(globalThis);
