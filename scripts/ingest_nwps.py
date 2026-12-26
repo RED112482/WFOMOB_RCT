@@ -23,6 +23,70 @@ for partition in range(1,4):
     for offset,suffix in [(47,"Hs"),(50,"Period"),(53,"Dir")]:
         FIELDS[(10,0,offset+partition-1)]=f"swell{partition}{suffix}"
 INVENTORY=set()
+BATHY_FIELDS=("hs","dir","period","totalSwellHs","native")
+def bathy_targets():
+    p=pathlib.Path("data/bathy-candidate.geojson")
+    if not p.exists(): return None,None
+    g=json.loads(p.read_text())
+    if g.get("datum")!="NAVD88" or g.get("status")!="candidate_only_not_MSL_not_for_forecasting": raise ValueError("Unexpected contour metadata")
+    points=[]
+    # Sample every contour edge at no more than 100 m spacing, retaining all contour branches.
+    for f in g["features"]:
+        coords=f["geometry"]["coordinates"]
+        for a,b in zip(coords,coords[1:]):
+            dx=(b[0]-a[0])*np.cos(np.deg2rad(30.3))*111195
+            dy=(b[1]-a[1])*111195
+            n=max(1,int(np.ceil(np.hypot(dx,dy)/100)))
+            points.extend((a[1]+(b[1]-a[1])*i/n,a[0]+(b[0]-a[0])*i/n) for i in range(n))
+        if coords: points.append((coords[-1][1],coords[-1][0]))
+    return np.unique(np.round(np.asarray(points),6),axis=0),g.get("source_sha256")
+BATHY_TARGETS=None
+BATHY_NODES={}
+BATHY_INDEX={}
+def bathy_nodes(key,tree,lat,lon,filename):
+    k=(key,filename)
+    if k in BATHY_INDEX: return BATHY_INDEX[k]
+    # Select candidate grid nodes within 750 m of any published contour point.
+    # Include several neighbors so missing/land values need not be filled.
+    if BATHY_TARGETS is None: return np.array([],dtype=int)
+    d,ids=tree.query(np.column_stack([BATHY_TARGETS[:,0],BATHY_TARGETS[:,1]*np.cos(np.deg2rad(30.3))]),k=min(8,len(lat)),distance_upper_bound=.75/111.195)
+    idx=np.unique(ids[np.isfinite(d)]).astype(int)
+    BATHY_INDEX[k]=idx
+    for i in idx:
+        BATHY_NODES[(key,filename,int(i))]={"lat":round(float(lat[i]),6),"lon":round(float(lon[i]),6),"grid":key,"file":filename,"index":int(i),"values":{}}
+    print("Bathy grid",filename,"candidate nodes",len(idx),flush=True)
+    return idx
+def collect_bathy(key,filename,field,valid,run,vals,units,missing):
+    if field not in BATHY_FIELDS: return
+    idx=BATHY_INDEX.get((key,filename),[])
+    if not len(idx): return
+    v=np.asarray(vals)[idx].astype(float)
+    good=np.isfinite(v)&(np.abs(v)<1e8)&(v!=missing)
+    if field in ("hs","totalSwellHs"): good&=(v>=0)&(v<=30)
+    elif field=="dir": good&=(v>=0)&(v<=360)
+    elif field=="period": good&=(v>0)&(v<=40)
+    elif field=="native":
+        if units in ("proportion","1","(0 - 1)"): v*=100
+        good&=(v>=0)&(v<=100)
+    for i,value in zip(idx[good],v[good]):
+        row=BATHY_NODES[(key,filename,int(i))]["values"].setdefault(valid,{"run":run})
+        if row["run"]==run: row[field]=round(float(value),4)
+def publish_bathy(cycle,checksum):
+    # Store time axis once; preserve missing values explicitly as null.
+    nodes=[v for v in BATHY_NODES.values() if any("hs" in w and "dir" in w for w in v["values"].values())]
+    if not nodes: return
+    times=sorted({t for n in nodes for t in n["values"]})
+    expected="".join(cycle)+"00"
+    out={"schema":1,"cycle":cycle,"generated":dt.datetime.now(dt.timezone.utc).isoformat(),"datum":"NAVD88","status":"candidate_only_not_for_forecasting","contour_sha256":checksum,"directionConvention":"from_assumed_pending_QC","max_node_distance_m":750,"times":times,"fields":list(BATHY_FIELDS),"nodes":[]}
+    for n in nodes:
+        rows=n.pop("values")
+        n["series"]={f:[rows[t].get(f) if t in rows and rows[t]["run"]==expected else None for t in times] for f in BATHY_FIELDS}
+        if any(a is not None and b is not None for a,b in zip(n["series"]["hs"],n["series"]["dir"])): out["nodes"].append(n)
+    if not out["nodes"]: return
+    p=pathlib.Path("data/nwps-bathy.json");tmp=p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(out,separators=(",",":"),allow_nan=False));tmp.replace(p)
+    print("Published bathy nodes",len(out["nodes"]),"hours",len(times),"bytes",p.stat().st_size,flush=True)
+
 def getkey(gid,key,default=None):
     try: return ec.codes_get(gid,key)
     except Exception: return default
@@ -105,7 +169,9 @@ def read_file(url,rows):
                     lat=ec.codes_get_array(gid,"latitudes"); lon=(ec.codes_get_array(gid,"longitudes")+180)%360-180
                     xy=np.column_stack([lat,lon*np.cos(np.deg2rad(30.3))])
                     grid_cache[key]=cKDTree(xy)
+                    bathy_nodes(key,grid_cache[key],lat,lon,url.split('/')[-1])
                 tree=grid_cache[key]
+                collect_bathy(key,url.split('/')[-1],field,valid,run,vals,units,getkey(gid,'missingValue',9999))
                 for i,(_,lat,lon) in enumerate(SITES):
                     distances,ids=tree.query([lat,lon*np.cos(np.deg2rad(30.3))],k=min(24,len(vals)))
                     for d,idx in zip(np.atleast_1d(distances),np.atleast_1d(ids)):
@@ -125,6 +191,10 @@ def read_file(url,rows):
             finally:
                 ec.codes_release(gid)
 def main():
+    global BATHY_TARGETS
+    try: BATHY_TARGETS,checksum=bathy_targets()
+    except Exception as exc:
+        print('Bathy setup failed; baseline continues:',repr(exc));BATHY_TARGETS=None;checksum=None
     urls=discover()
     if not urls: raise RuntimeError("No MOB NWPS files discovered")
     # All files from the newest discovered cycle; avoid mixing cycles.
@@ -142,6 +212,9 @@ def main():
          "inventory":sorted(INVENTORY),"sites":[{"name":s[0],"lat":s[1],"lon":s[2],"values":row} for s,row in zip(SITES,rows)]}
     p=pathlib.Path("data/nwps-mob.json"); p.parent.mkdir(exist_ok=True)
     tmp=p.with_suffix(".tmp"); tmp.write_text(json.dumps(out,separators=(",",":"),allow_nan=False)); tmp.replace(p)
+    try:
+        if BATHY_TARGETS is not None: publish_bathy(cycle,checksum)
+    except Exception as exc: print("Bathy publication failed; baseline preserved:",repr(exc))
     print("Published direction samples:",count)
     print("Field inventory:",sorted(INVENTORY))
     print("Sample counts:",{k:sum(k in v for row in rows for v in row.values()) for k in sorted({k for row in rows for v in row.values() for k in v})})
