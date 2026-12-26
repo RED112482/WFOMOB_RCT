@@ -18,7 +18,23 @@ SITES = [
  ("Perdido Key",30.27,-87.43),("Pensacola Beach",30.31,-87.14),
  ("Navarre",30.345,-86.86),("Okaloosa Island",30.369,-86.60),
  ("Destin",30.36,-86.45)]
-FIELDS={(10,0,3):"hs",(10,0,10):"dir",(10,0,11):"period"}
+FIELDS={(10,0,3):"hs",(10,0,10):"dir",(10,0,11):"period",(10,0,4):"windWaveDir",(10,0,5):"windWaveHs",(10,0,6):"windWavePeriod",(10,0,14):"meanDir",(10,0,15):"meanPeriod"}
+for partition in range(1,4):
+    for offset,suffix in [(47,"Hs"),(50,"Period"),(53,"Dir")]:
+        FIELDS[(10,0,offset+partition-1)]=f"swell{partition}{suffix}"
+INVENTORY=set()
+def getkey(gid,key,default=None):
+    try: return ec.codes_get(gid,key)
+    except Exception: return default
+def identify(gid,code):
+    if code in [(10,0,7),(10,0,8),(10,0,9)]:
+        # Only accept an explicitly identified ordered partition.
+        if getkey(gid,"typeOfFirstFixedSurface")!=241: return None
+        part=getkey(gid,"level")
+        if part not in (1,2,3): return None
+        return f"swell{int(part)}"+{7:"Dir",8:"Hs",9:"Period"}[code[2]]
+    return FIELDS.get(code)
+
 session=requests.Session()
 session.headers["User-Agent"]="RCT-MOB research / GitHub RED112482/WFOMOB_RCT"
 def links(url):
@@ -66,14 +82,15 @@ def read_file(url,rows):
             try:
                 code=tuple(ec.codes_get(gid,k) for k in ("discipline","parameterCategory","parameterNumber"))
                 name=str(ec.codes_get(gid,"name")).lower()
-                field=FIELDS.get(code)
+                INVENTORY.add((str(code),name,str(getkey(gid,"typeOfLevel")),str(getkey(gid,"level"))))
+                field=identify(gid,code)
                 if "rip current" in name and "probab" in name: field="native"
                 if field is None: continue
                 units=str(ec.codes_get(gid,"units")).lower()
                 if field=="native" and units not in ("%","percent","proportion","1","(0 - 1)"): continue
-                if field=="hs" and units!="m": continue
-                if field=="period" and units!="s": continue
-                if field=="dir" and "degree" not in units: continue
+                if (field=="hs" or field.endswith("Hs")) and units!="m": continue
+                if (field=="period" or field.endswith("Period")) and units!="s": continue
+                if (field=="dir" or field.endswith("Dir")) and "degree" not in units: continue
                 date=str(ec.codes_get(gid,"validityDate"))
                 hour=int(ec.codes_get(gid,"validityTime"))
                 valid=dt.datetime.strptime(date+f"{hour:04d}","%Y%m%d%H%M").replace(tzinfo=dt.timezone.utc).isoformat()
@@ -90,16 +107,16 @@ def read_file(url,rows):
                     for d,idx in zip(np.atleast_1d(distances),np.atleast_1d(ids)):
                         value=float(vals[idx]); km=float(d)*111.195
                         if km>5 or not np.isfinite(value) or abs(value)>1e8: continue
-                        if field=="hs" and not 0<=value<=30: continue
-                        if field=="dir" and not 0<=value<=360: continue
-                        if field=="period" and not 0<value<=40: continue
+                        if (field=="hs" or field.endswith("Hs")) and not 0<=value<=30: continue
+                        if (field=="dir" or field.endswith("Dir")) and not 0<=value<=360: continue
+                        if (field=="period" or field.endswith("Period")) and not 0<value<=40: continue
                         if field=="native":
                             if units in ("proportion","1","(0 - 1)"): value*=100
                             if not 0<=value<=100: continue
                         entry=rows[i].setdefault(valid,{})
                         old=entry.get(field)
                         if old is None or km<old["km"]:
-                            entry[field]={"v":round(value,4),"km":round(km,3),"run":run,"file":url.split("/")[-1]}
+                            entry[field]={"v":round(value,4),"km":round(km,3),"run":run,"file":url.split("/")[-1],"grid":key,"index":int(idx)}
                         break
             finally:
                 ec.codes_release(gid)
@@ -118,8 +135,10 @@ def main():
     if not count: raise RuntimeError("No valid NWPS direction samples; preserving previous snapshot")
     out={"schema":1,"generated":dt.datetime.now(dt.timezone.utc).isoformat(),"cycle":cycle,
          "directionConvention":"from_assumed_pending_QC","sampling":"nearest valid provisional offshore grid point within 5 km; not verified 5 m contour",
-         "sites":[{"name":s[0],"lat":s[1],"lon":s[2],"values":row} for s,row in zip(SITES,rows)]}
+         "inventory":sorted(INVENTORY),"sites":[{"name":s[0],"lat":s[1],"lon":s[2],"values":row} for s,row in zip(SITES,rows)]}
     p=pathlib.Path("data/nwps-mob.json"); p.parent.mkdir(exist_ok=True)
     tmp=p.with_suffix(".tmp"); tmp.write_text(json.dumps(out,separators=(",",":"),allow_nan=False)); tmp.replace(p)
     print("Published direction samples:",count)
+    print("Field inventory:",sorted(INVENTORY))
+    print("Sample counts:",{k:sum(k in v for row in rows for v in row.values()) for k in sorted({k for row in rows for v in row.values() for k in v})})
 if __name__=="__main__": main()
