@@ -1,7 +1,7 @@
 """Generate a provisional NOAA -5 m NAVD88 isobath, NOT a verified MSL depth contour.
 Keep all lines for geographic QC; do not change NWPS sampling or risk calculations.
 """
-import json, pathlib, datetime as dt
+import json, pathlib, datetime as dt, time
 import netCDF4
 import numpy as np
 import contourpy
@@ -15,7 +15,23 @@ def main():
         if len(yi)<100 or len(xi)<100: raise ValueError("Unexpected DEM extent")
         v=ds.variables["Band1"]
         if v.units!="meters": raise ValueError("Unexpected DEM units")
-        z=np.ma.masked_invalid(v[yi[0]:yi[-1]+1,xi[0]:xi[-1]+1])
+        # Request bounded tiles rather than the full multi-million-cell remote array.
+        z=np.ma.masked_all((len(yi),len(xi)),dtype=np.float32)
+        tile=256
+        for i in range(0,len(yi),tile):
+            for j in range(0,len(xi),tile):
+                i1=min(i+tile,len(yi)); j1=min(j+tile,len(xi))
+                for attempt in range(4):
+                    try:
+                        block=np.ma.masked_invalid(v[yi[i]:yi[i1-1]+1,xi[j]:xi[j1-1]+1])
+                        if block.shape!=(i1-i,j1-j): raise ValueError("Unexpected tile shape")
+                        z[i:i1,j:j1]=block
+                        break
+                    except (RuntimeError,OSError) as exc:
+                        print("Tile retry",i,j,attempt,exc,flush=True)
+                        if attempt==3: raise
+                        time.sleep(2**attempt)
+            print("Completed latitude rows",i1,"/",len(yi),flush=True)
         x=lon[xi]; y=lat[yi]
         if y[0]>y[-1]: y=y[::-1];z=z[::-1,:]
         if x[0]>x[-1]: x=x[::-1];z=z[:,::-1]
