@@ -27,9 +27,32 @@ jobs:
         run: |
           git config user.name "RCT data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/nwps-mob.json
-          if [ -f data/nwps-bathy.json ]; then git add data/nwps-bathy.json; fi
-          git diff --cached --quiet && exit 0
-          git commit -m "Update MOB NWPS forecast snapshot"
-          git pull --rebase
-          git push
+          # Preserve generated files outside checkout; rebase onto current main
+          # before staging, never merge one-line forecast JSON blobs.
+          tmp=$(mktemp -d)
+          cp data/nwps-mob.json "$tmp/"
+          if [ -f data/nwps-bathy.json ]; then cp data/nwps-bathy.json "$tmp/"; fi
+          git restore -- data/nwps-mob.json
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            git reset --hard origin/main
+            # Do not overwrite newer model cycles with older outputs.
+            python - "$tmp" <<'PY'
+          import pathlib, json, shutil, sys
+          src=pathlib.Path(sys.argv[1])
+          for p in src.glob("*.json"):
+              dest=pathlib.Path("data")/p.name
+              new=json.loads(p.read_text())
+              old=json.loads(dest.read_text()) if dest.exists() else {}
+              if tuple(new.get("cycle",[])) < tuple(old.get("cycle",[])): continue
+              if new.get("cycle")==old.get("cycle") and new.get("generated","")<old.get("generated",""): continue
+              shutil.copyfile(p,dest)
+          PY
+            git add data/nwps-mob.json
+            if [ -f data/nwps-bathy.json ]; then git add data/nwps-bathy.json; fi
+            git diff --cached --quiet && exit 0
+            git commit -m "Update MOB NWPS forecast snapshots"
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
