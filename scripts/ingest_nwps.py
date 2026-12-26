@@ -29,10 +29,12 @@ def getkey(gid,key,default=None):
 def identify(gid,code):
     if code in [(10,0,7),(10,0,8),(10,0,9)]:
         # Only accept an explicitly identified ordered partition.
+        if getkey(gid,"typeOfLevel")=="surface" and code[2]==8: return "totalSwellHs"
         if getkey(gid,"typeOfFirstFixedSurface")!=241: return None
         part=getkey(gid,"level")
         if part not in (1,2,3): return None
         return f"swell{int(part)}"+{7:"Dir",8:"Hs",9:"Period"}[code[2]]
+    if code==(10,1,4) and getkey(gid,"centre") in ("kwbc",7): return "native"
     return FIELDS.get(code)
 
 session=requests.Session()
@@ -87,6 +89,8 @@ def read_file(url,rows):
                 if "rip current" in name and "probab" in name: field="native"
                 if field is None: continue
                 units=str(ec.codes_get(gid,"units")).lower()
+                # ecCodes can lack a definition for the NCEP RIPCOP field.
+                if field=="native" and code==(10,1,4) and getkey(gid,"centre") in ("kwbc",7) and units in ("unknown","~"): units="%"
                 if field=="native" and units not in ("%","percent","proportion","1","(0 - 1)"): continue
                 if (field=="hs" or field.endswith("Hs")) and units!="m": continue
                 if (field=="period" or field.endswith("Period")) and units!="s": continue
