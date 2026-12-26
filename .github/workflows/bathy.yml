@@ -1,0 +1,32 @@
+name: Build provisional bathymetry
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/build_bathy_candidate.py
+      - .github/workflows/bathy.yml
+permissions:
+  contents: write
+concurrency:
+  group: bathy-candidate
+  cancel-in-progress: false
+jobs:
+  contour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy netCDF4 contourpy
+      - run: python -m py_compile scripts/build_bathy_candidate.py
+      - run: python scripts/build_bathy_candidate.py
+      - run: |
+          git config user.name "RCT bathymetry bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/bathy-candidate.geojson
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish provisional NAVD88 bathymetry contour"
+          git pull --rebase
+          git push
