@@ -18,12 +18,12 @@ SITES = [
  ("Perdido Key",30.27,-87.43),("Pensacola Beach",30.31,-87.14),
  ("Navarre",30.345,-86.86),("Okaloosa Island",30.369,-86.60),
  ("Destin",30.36,-86.45)]
-FIELDS={(10,0,3):"hs",(10,0,10):"dir",(10,0,11):"period",(10,0,4):"windWaveDir",(10,0,5):"windWaveHs",(10,0,6):"windWavePeriod",(10,0,14):"meanDir",(10,0,15):"meanPeriod"}
+FIELDS={(10,3,1):"seaLevelRaw",(10,0,3):"hs",(10,0,10):"dir",(10,0,11):"period",(10,0,4):"windWaveDir",(10,0,5):"windWaveHs",(10,0,6):"windWavePeriod",(10,0,14):"meanDir",(10,0,15):"meanPeriod"}
 for partition in range(1,4):
     for offset,suffix in [(47,"Hs"),(50,"Period"),(53,"Dir")]:
         FIELDS[(10,0,offset+partition-1)]=f"swell{partition}{suffix}"
 INVENTORY=set()
-BATHY_FIELDS=("hs","dir","period","totalSwellHs","native")
+BATHY_FIELDS=("hs","dir","period","totalSwellHs","native","seaLevelRaw")
 def bathy_targets():
     p=pathlib.Path("data/bathy-candidate.geojson")
     if not p.exists(): return None,None
@@ -65,6 +65,7 @@ def collect_bathy(key,filename,field,valid,run,vals,units,missing):
     if field in ("hs","totalSwellHs"): good&=(v>=0)&(v<=30)
     elif field=="dir": good&=(v>=0)&(v<=360)
     elif field=="period": good&=(v>0)&(v<=40)
+    elif field=="seaLevelRaw": good&=(np.abs(v)<=20)
     elif field=="native":
         if units in ("proportion","1","(0 - 1)"): v*=100
         good&=(v>=0)&(v<=100)
@@ -77,7 +78,7 @@ def publish_bathy(cycle,checksum):
     if not nodes: return
     times=sorted({t for n in nodes for t in n["values"]})
     expected="".join(cycle)+"00"
-    out={"schema":1,"cycle":cycle,"generated":dt.datetime.now(dt.timezone.utc).isoformat(),"datum":"NAVD88","status":"candidate_only_not_for_forecasting","contour_sha256":checksum,"directionConvention":"from_assumed_pending_QC","max_node_distance_m":750,"times":times,"fields":list(BATHY_FIELDS),"nodes":[]}
+    out={"schema":1,"cycle":cycle,"generated":dt.datetime.now(dt.timezone.utc).isoformat(),"datum":"NAVD88","status":"candidate_only_not_for_forecasting","contour_sha256":checksum,"seaLevelReference":"unverified_do_not_compare_to_MSL","directionConvention":"from_assumed_pending_QC","max_node_distance_m":750,"times":times,"fields":list(BATHY_FIELDS),"nodes":[]}
     for n in nodes:
         rows=n.pop("values")
         n["series"]={f:[rows[t].get(f) if t in rows and rows[t]["run"]==expected else None for t in times] for f in BATHY_FIELDS}
@@ -156,7 +157,7 @@ def read_file(url,rows):
                 # ecCodes can lack a definition for the NCEP RIPCOP field.
                 if field=="native" and code==(10,1,4) and getkey(gid,"centre") in ("kwbc",7) and units in ("unknown","~"): units="%"
                 if field=="native" and units not in ("%","percent","proportion","1","(0 - 1)"): continue
-                if (field=="hs" or field.endswith("Hs")) and units!="m": continue
+                if (field=="hs" or field.endswith("Hs") or field=="seaLevelRaw") and units!="m": continue
                 if (field=="period" or field.endswith("Period")) and units!="s": continue
                 if (field=="dir" or field.endswith("Dir")) and "degree" not in units: continue
                 date=str(ec.codes_get(gid,"validityDate"))
@@ -180,6 +181,7 @@ def read_file(url,rows):
                         if (field=="hs" or field.endswith("Hs")) and not 0<=value<=30: continue
                         if (field=="dir" or field.endswith("Dir")) and not 0<=value<=360: continue
                         if (field=="period" or field.endswith("Period")) and not 0<value<=40: continue
+                        if field=="seaLevelRaw" and abs(value)>20: continue
                         if field=="native":
                             if units in ("proportion","1","(0 - 1)"): value*=100
                             if not 0<=value<=100: continue
@@ -208,7 +210,7 @@ def main():
     count=sum("dir" in v for row in rows for v in row.values())
     if not count: raise RuntimeError("No valid NWPS direction samples; preserving previous snapshot")
     out={"schema":1,"generated":dt.datetime.now(dt.timezone.utc).isoformat(),"cycle":cycle,
-         "directionConvention":"from_assumed_pending_QC","sampling":"nearest valid provisional offshore grid point within 5 km; not verified 5 m contour",
+         "seaLevelReference":"unverified_do_not_compare_to_MSL","directionConvention":"from_assumed_pending_QC","sampling":"nearest valid provisional offshore grid point within 5 km; not verified 5 m contour",
          "inventory":sorted(INVENTORY),"sites":[{"name":s[0],"lat":s[1],"lon":s[2],"values":row} for s,row in zip(SITES,rows)]}
     p=pathlib.Path("data/nwps-mob.json"); p.parent.mkdir(exist_ok=True)
     tmp=p.with_suffix(".tmp"); tmp.write_text(json.dumps(out,separators=(",",":"),allow_nan=False)); tmp.replace(p)
