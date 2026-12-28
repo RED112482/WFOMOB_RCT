@@ -1,6 +1,9 @@
 name: RCT forecast input archive
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['MOB NWPS ingestion', 'P-ETSS tide departures']
+    types: [completed]
   schedule:
     - cron: '43 * * * *'
   push:
@@ -16,12 +19,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   archive:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
