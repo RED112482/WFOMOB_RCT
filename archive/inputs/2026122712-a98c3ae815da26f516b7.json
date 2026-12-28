@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2026-12-28T09:47:57.876472Z",
+  "source_commit": "3355fc6f8de132cd13cf2e316eac254cae99861f",
+  "nwps_initialization": "2026-12-27T12:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "df90b93030661afacfc411f3122834369a2b8a3bdb53c1f9381d9463d08e166d",
+      "bytes": 1156784,
+      "cycle": [
+        "20261227",
+        "12"
+      ],
+      "generated": "2026-12-28T02:59:49.784900+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "2fa997c8cca30c794435d37a58dec10a67dafa3fa7ce5ba7054d082826211c07",
+      "bytes": 10080404,
+      "cycle": [
+        "20261227",
+        "12"
+      ],
+      "generated": "2026-12-28T02:59:49.830365+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "8a817e7a73abbdbed3798f1b5641dca03d4afa2eb3df226c2fb0ad9c2b19c505",
+      "bytes": 6305,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-28T00:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-27T12:00:00+00:00",
+  "last_valid": "2027-01-02T12:00:00+00:00",
+  "bathy_nodes": 1657,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "a98c3ae815da26f516b7288e477521579ac2766e33a7f4d40573bfd66fda438b"
+}
