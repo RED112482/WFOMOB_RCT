@@ -5,7 +5,7 @@
  * No source IDs, raw messages, personal identifiers or rescue narratives are
  * stored in GitHub. Output remains in the owner's private Google Drive.
  */
-function exportRCTObservations(){
+function collectRCTObservations(){
   const props=PropertiesService.getScriptProperties();
   const specs=[
     {key:'RCT_TEXT_ID',tab:'2025',source:'text',width:4},
@@ -17,7 +17,7 @@ function exportRCTObservations(){
     const id=props.getProperty(spec.key);if(!id)throw new Error('Missing script property '+spec.key);
     const book=SpreadsheetApp.openById(id);
     if(book.getSpreadsheetTimeZone()!=='America/Chicago')throw new Error('Unexpected source timezone');
-    const tabs=spec.source==='lifeguard'?book.getSheets().filter(s=>s.getName()===spec.tab||/^20(18|19|2[0-4])$/.test(s.getName())):[book.getSheetByName(spec.tab)];
+    const tabs=spec.source==='lifeguard'?book.getSheets().filter(s=>s.getName()===spec.tab||/^20(18|19|2[0-9])$/.test(s.getName())):[book.getSheetByName(spec.tab)];
     for(const tab of tabs){
       if(!tab)throw new Error('Missing source tab '+spec.tab);
       const rows=tab.getRange(1,1,Math.max(1,tab.getLastRow()),spec.width).getDisplayValues();
@@ -41,13 +41,37 @@ function exportRCTObservations(){
       output.sources.push({source:spec.source,tab:tab.getName(),rows:n});
     }
   }
+  return output;
+}
+function exportRCTObservations(){
+  const props=PropertiesService.getScriptProperties();
+  const output=collectRCTObservations();
   const json=JSON.stringify(output);
   let file;const existing=props.getProperty('RCT_PRIVATE_EXPORT_ID');
   if(existing){file=DriveApp.getFileById(existing);file.setContent(json)}
   else{file=DriveApp.createFile('RCT-private-observations.json',json,MimeType.PLAIN_TEXT);props.setProperty('RCT_PRIVATE_EXPORT_ID',file.getId())}
   console.log('Private export updated: '+output.observations.length+' rows. Download the JSON from your own Drive.');
+  return {rows:output.observations.length,generated:output.generated};
 }
 function installRCTHourlyExport(){
   for(const trigger of ScriptApp.getProjectTriggers())if(trigger.getHandlerFunction()==='exportRCTObservations')ScriptApp.deleteTrigger(trigger);
   ScriptApp.newTrigger('exportRCTObservations').timeBased().everyHours(1).create();
+}
+
+/** Private, authenticated Apps Script web app. Deploy ONLY as the user accessing
+ * the app, and restrict access to yourself or approved organization users.
+ * Never deploy as owner with anonymous access. No public JSON endpoint.
+ */
+function doGet(){
+  return HtmlService.createHtmlOutputFromFile('Verification').setTitle('RCT · Private Verification');
+}
+function getRCTPrivateObservations(){
+  // Read as the signed-in executing user. Source spreadsheet ACLs still apply.
+  // No raw message, source ID, contact, or narrative leaves Apps Script.
+  return collectRCTObservations();
+}
+function setupRCTPrivateExport(){
+  const result=exportRCTObservations();
+  installRCTHourlyExport();
+  return result;
 }
