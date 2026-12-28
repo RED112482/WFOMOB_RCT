@@ -1,0 +1,40 @@
+name: RCT forecast input archive
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 * * * *'
+  push:
+    paths:
+      - 'scripts/archive_forecast_inputs.py'
+      - '.github/workflows/forecast-archive.yml'
+permissions:
+  contents: write
+concurrency:
+  group: rct-forecast-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/archive_forecast_inputs.py
+      - name: Publish immutable manifests
+        run: |
+          git config user.name "RCT archive bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add archive/inputs
+          git diff --cached --quiet && exit 0
+          git commit -m "Archive forecast input provenance"
+          for attempt in 1 2 3 4; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
