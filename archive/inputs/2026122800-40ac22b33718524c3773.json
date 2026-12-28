@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2026-12-28T11:59:13.903803Z",
+  "source_commit": "ddd29c6a1891f3c40e4dd96799ebc36eccf43769",
+  "nwps_initialization": "2026-12-28T00:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "5598b4419fa0f96bc732c7a850c722b7b2d54f5e43b6a88bf287aba9a6e8452b",
+      "bytes": 1156717,
+      "cycle": [
+        "20261228",
+        "00"
+      ],
+      "generated": "2026-12-28T11:58:49.436750+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "7e643af1e3e3fca7e626ae8e153109c0d6f79f9d8190d5cbed7902fe1d589154",
+      "bytes": 10103429,
+      "cycle": [
+        "20261228",
+        "00"
+      ],
+      "generated": "2026-12-28T11:58:49.477864+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "8a817e7a73abbdbed3798f1b5641dca03d4afa2eb3df226c2fb0ad9c2b19c505",
+      "bytes": 6305,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-28T00:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-28T00:00:00+00:00",
+  "last_valid": "2027-01-03T00:00:00+00:00",
+  "bathy_nodes": 1667,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "40ac22b33718524c37730e0f13d4cabdff2d3b66913c66bf07d5c78268183be7"
+}
