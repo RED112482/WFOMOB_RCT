@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2026-12-29T19:05:11.167337Z",
+  "source_commit": "dead3f20fc90a46ba1140b934d7d1652730c4960",
+  "nwps_initialization": "2026-12-29T00:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "d6bbfdf00882d7b6d599c6b28754ae0bf6f6f12add52b08db40c4eaff55ba439",
+      "bytes": 1155894,
+      "cycle": [
+        "20261229",
+        "00"
+      ],
+      "generated": "2026-12-29T13:47:32.444387+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "e56419f6a2cfce458ead9d825c58b008f6216dfb1f26f9bfa09950971c2308ac",
+      "bytes": 10077073,
+      "cycle": [
+        "20261229",
+        "00"
+      ],
+      "generated": "2026-12-29T13:47:32.490990+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "cfc3ff40b2e5fcc0a78d55c5b52d0f042db4d64a6df382048609d2f747aa7ec1",
+      "bytes": 6396,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-29T12:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-29T00:00:00+00:00",
+  "last_valid": "2027-01-04T00:00:00+00:00",
+  "bathy_nodes": 1676,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "144567a56c6c60f61aa7f3a3be8fed9a52e59dd5740c9c7cb7c7445bc3611cc6"
+}
