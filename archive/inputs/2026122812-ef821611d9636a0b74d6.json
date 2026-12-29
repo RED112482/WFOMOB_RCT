@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2026-12-29T11:36:16.707659Z",
+  "source_commit": "84fce51d557cbda7d0a7d6d6e533e728394800c0",
+  "nwps_initialization": "2026-12-28T12:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "9fb0d3cf832b912ef7d27bed774a4000c3c8224d8f257d56aa835f195d20ad4a",
+      "bytes": 1156319,
+      "cycle": [
+        "20261228",
+        "12"
+      ],
+      "generated": "2026-12-29T04:47:09.425764+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "9004d5463644cfba1fd9ab0261ff12c9a5bb8075dd7e14055f50b3216a709e8c",
+      "bytes": 10078562,
+      "cycle": [
+        "20261228",
+        "12"
+      ],
+      "generated": "2026-12-29T04:47:09.457674+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "68eb03bd81f3613f4ed1cf1db9d3d5a20f0c53002948ad0bba67e93b4836537a",
+      "bytes": 6394,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-29T00:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-28T12:00:00+00:00",
+  "last_valid": "2027-01-03T12:00:00+00:00",
+  "bathy_nodes": 1666,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "ef821611d9636a0b74d6a2bae71b264b1a9921d4a6cd02a973a4d2437c42fad0"
+}
