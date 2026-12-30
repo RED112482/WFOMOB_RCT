@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2026-12-30T16:29:31.997918Z",
+  "source_commit": "b96bb3f64ab1f2d5ddc884fdfc309c45c5d5d4a3",
+  "nwps_initialization": "2026-12-30T00:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "e37a48a6d7f8130d26d732bfaa2b5d29db9a4ca39910651da7d9cd70b72c6683",
+      "bytes": 1156083,
+      "cycle": [
+        "20261230",
+        "00"
+      ],
+      "generated": "2026-12-30T10:59:15.859760+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "6c3dc355e2d917ef6f178dfc097260f426bdf05ebd2808d830b7ea8a3c13b4be",
+      "bytes": 10073397,
+      "cycle": [
+        "20261230",
+        "00"
+      ],
+      "generated": "2026-12-30T10:59:15.904007+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "cce86d63421db905d18f08af9d4688e5e725b62b363325fd2489cfcc2e206760",
+      "bytes": 6402,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-30T06:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-30T00:00:00+00:00",
+  "last_valid": "2027-01-05T00:00:00+00:00",
+  "bathy_nodes": 1682,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "b7194bbf0d4544f14ca30ac88df37f98d2f0bae001aafb7cd9e83f4ff62f46ed"
+}
