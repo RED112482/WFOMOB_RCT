@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2026-12-31T03:02:35.952801Z",
+  "source_commit": "ad4f40f32cc142bca0faa872b34eaa12fb7564b1",
+  "nwps_initialization": "2026-12-30T12:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "1eb7d7e68d55a3adafb8063e69130fd0f0d4ea710e625d0fd85bb73ff63b0b5d",
+      "bytes": 1155931,
+      "cycle": [
+        "20261230",
+        "12"
+      ],
+      "generated": "2026-12-31T00:33:09.284968+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "769fc3850821c9ea2ad2d2347db17faae3c47ef90e4f6c989bb4b63701b7aae6",
+      "bytes": 10104793,
+      "cycle": [
+        "20261230",
+        "12"
+      ],
+      "generated": "2026-12-31T00:33:09.329941+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "8ea2e82b94c9a96717c14a16e2f66b564b6b9009333d514b592084384563967e",
+      "bytes": 6437,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-30T18:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-30T12:00:00+00:00",
+  "last_valid": "2027-01-05T12:00:00+00:00",
+  "bathy_nodes": 1691,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "cc1c0d41b180280a5ace1eaf0b93f2599fab405e3b41b6742cf2ab835e570541"
+}
