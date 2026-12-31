@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2026-12-31T18:59:31.005474Z",
+  "source_commit": "4e651d5791ae6067a662076478a95a9cf2f873fa",
+  "nwps_initialization": "2026-12-31T00:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "b630888aabf99e060b7177fb082487b3415c8e1cd7271cb32a2e023cdacca46a",
+      "bytes": 1155759,
+      "cycle": [
+        "20261231",
+        "00"
+      ],
+      "generated": "2026-12-31T16:34:35.832165+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "734701a6767ade38f391b2dcdf654f4e25ff1c22259ca8864d62c70f1d1b386f",
+      "bytes": 10127384,
+      "cycle": [
+        "20261231",
+        "00"
+      ],
+      "generated": "2026-12-31T16:34:35.866744+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "56f2fa43292a8ed5595b6850dc51c04891f5138ccf9420c03f5444c9098353f9",
+      "bytes": 6395,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-31T12:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-31T00:00:00+00:00",
+  "last_valid": "2027-01-06T00:00:00+00:00",
+  "bathy_nodes": 1699,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "00a15053ce3905c2ceaae26365265a81468fc1ecfd56aaf0ed4451dab567c557"
+}
