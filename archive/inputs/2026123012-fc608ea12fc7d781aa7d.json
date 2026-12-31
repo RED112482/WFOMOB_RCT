@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2026-12-31T00:33:36.051171Z",
+  "source_commit": "536e236f51be00edf78c0497afb20eef1b43f921",
+  "nwps_initialization": "2026-12-30T12:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "1eb7d7e68d55a3adafb8063e69130fd0f0d4ea710e625d0fd85bb73ff63b0b5d",
+      "bytes": 1155931,
+      "cycle": [
+        "20261230",
+        "12"
+      ],
+      "generated": "2026-12-31T00:33:09.284968+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "769fc3850821c9ea2ad2d2347db17faae3c47ef90e4f6c989bb4b63701b7aae6",
+      "bytes": 10104793,
+      "cycle": [
+        "20261230",
+        "12"
+      ],
+      "generated": "2026-12-31T00:33:09.329941+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "58d4b7eb9cead885bb5534e491ca87a5fb130de8acc364d355e78123fad49323",
+      "bytes": 6395,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-30T12:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-30T12:00:00+00:00",
+  "last_valid": "2027-01-05T12:00:00+00:00",
+  "bathy_nodes": 1691,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "fc608ea12fc7d781aa7d7bae13d1a6c3e3859d00eb2f38aa1720644ef838c346"
+}
