@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2027-01-01T00:56:08.616119Z",
+  "source_commit": "d10174d118f1372408b09228913aa463601267d7",
+  "nwps_initialization": "2026-12-31T12:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "dcd5423dca02db9f1ba0f7433f3c46ad8129ccb2369039b18c7a9ddf2a4338bd",
+      "bytes": 1155672,
+      "cycle": [
+        "20261231",
+        "12"
+      ],
+      "generated": "2026-12-31T22:45:00.216133+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "0db96b5936fb8305af36497fb2840339ff3698e32cad0c31fd366084f42fc9cb",
+      "bytes": 10104091,
+      "cycle": [
+        "20261231",
+        "12"
+      ],
+      "generated": "2026-12-31T22:45:00.258789+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "18ca6d872585f60bf377e358a9b16315743566217a99fdd3ecd91821910bfabd",
+      "bytes": 6302,
+      "cycle": null,
+      "generated": null,
+      "run": "2026-12-31T18:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2026-12-31T12:00:00+00:00",
+  "last_valid": "2027-01-06T12:00:00+00:00",
+  "bathy_nodes": 1697,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "84f52178ab867a27be99a7ad83c07647eb05d93910eac63d6297506b7ec38ccd"
+}
