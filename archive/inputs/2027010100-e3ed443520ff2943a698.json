@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2027-01-01T17:42:01.375036Z",
+  "source_commit": "f930fea5a8346c4c97da8b1f1b7882293970d88a",
+  "nwps_initialization": "2027-01-01T00:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "ec24fe014bebf62bec9f1d134078b715877819f2a36297bf667cfad507380999",
+      "bytes": 1156103,
+      "cycle": [
+        "20270101",
+        "00"
+      ],
+      "generated": "2027-01-01T13:00:22.829693+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "be39d5711dbad73de19bda3774a1125e37879e2f1547ca2f0e4c53a5c3cacb19",
+      "bytes": 10096246,
+      "cycle": [
+        "20270101",
+        "00"
+      ],
+      "generated": "2027-01-01T13:00:22.880869+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "744886bf10b502dd9d5708e20c64f9caf17dfedd4dadf5d75f7fb039841474c4",
+      "bytes": 6397,
+      "cycle": null,
+      "generated": null,
+      "run": "2027-01-01T06:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2027-01-01T00:00:00+00:00",
+  "last_valid": "2027-01-07T00:00:00+00:00",
+  "bathy_nodes": 1692,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "e3ed443520ff2943a698085644d10ca99c996b9cec0f4a953f49a2d449dd03e6"
+}
