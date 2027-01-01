@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2027-01-01T20:57:30.128043Z",
+  "source_commit": "7603e9b5635a03aa7121f56c38629eee78caf09e",
+  "nwps_initialization": "2027-01-01T12:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "b75ecca33043ce281783f5ca08486e051b5b038bcfc8e98dcd46593d53492656",
+      "bytes": 1156355,
+      "cycle": [
+        "20270101",
+        "12"
+      ],
+      "generated": "2027-01-01T20:56:54.787640+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "afdc15bf97e3e9260d7675bbeef2bcbec882ac38c205a0590cf3cb4a93160682",
+      "bytes": 10081129,
+      "cycle": [
+        "20270101",
+        "12"
+      ],
+      "generated": "2027-01-01T20:56:54.818839+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "744886bf10b502dd9d5708e20c64f9caf17dfedd4dadf5d75f7fb039841474c4",
+      "bytes": 6397,
+      "cycle": null,
+      "generated": null,
+      "run": "2027-01-01T06:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2027-01-01T12:00:00+00:00",
+  "last_valid": "2027-01-07T12:00:00+00:00",
+  "bathy_nodes": 1686,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "e833dcc93cba71b4991885d9e7c0da8f5b357227d8229221ea55feb32653c9dc"
+}
