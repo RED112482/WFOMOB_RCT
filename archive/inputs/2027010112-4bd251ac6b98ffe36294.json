@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2027-01-01T22:53:41.351611Z",
+  "source_commit": "d73f5b6e07f38d6f2c76ee6657c4e1574dda827e",
+  "nwps_initialization": "2027-01-01T12:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "b75ecca33043ce281783f5ca08486e051b5b038bcfc8e98dcd46593d53492656",
+      "bytes": 1156355,
+      "cycle": [
+        "20270101",
+        "12"
+      ],
+      "generated": "2027-01-01T20:56:54.787640+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "afdc15bf97e3e9260d7675bbeef2bcbec882ac38c205a0590cf3cb4a93160682",
+      "bytes": 10081129,
+      "cycle": [
+        "20270101",
+        "12"
+      ],
+      "generated": "2027-01-01T20:56:54.818839+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "3ac49e1c6a0072de8a7b278928260f04964170cbb98ebcf05a81b57556969ab1",
+      "bytes": 6399,
+      "cycle": null,
+      "generated": null,
+      "run": "2027-01-01T12:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2027-01-01T12:00:00+00:00",
+  "last_valid": "2027-01-07T12:00:00+00:00",
+  "bathy_nodes": 1686,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "4bd251ac6b98ffe3629449f54d23897e01c8200d3ad0278d221ec25f2cb3b8c6"
+}
