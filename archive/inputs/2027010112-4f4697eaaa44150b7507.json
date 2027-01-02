@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "kind": "forecast_input_archive",
+  "captured_at": "2027-01-02T03:41:08.756887Z",
+  "source_commit": "10e59471a9617d33cca5a4bbe74c4cb6ca9db22c",
+  "nwps_initialization": "2027-01-01T12:00:00Z",
+  "files": {
+    "data/nwps-mob.json": {
+      "sha256": "0f0ba0a573d66f33ad7d1de9a5d357d43883778bb960c18d7301384fae4c3253",
+      "bytes": 1156355,
+      "cycle": [
+        "20270101",
+        "12"
+      ],
+      "generated": "2027-01-02T02:04:44.681357+00:00",
+      "run": null
+    },
+    "data/nwps-bathy.json": {
+      "sha256": "eb0563080e4a9286f1dd5661699e0e34c5980fb04bf4c368eb39030f928ef75f",
+      "bytes": 10081129,
+      "cycle": [
+        "20270101",
+        "12"
+      ],
+      "generated": "2027-01-02T02:04:44.730307+00:00",
+      "run": null
+    },
+    "data/petss.json": {
+      "sha256": "4cebf3ff545d1bf235c24e4ee57e5526b42b580802f678e4b298a22237cab774",
+      "bytes": 6394,
+      "cycle": null,
+      "generated": null,
+      "run": "2027-01-01T18:00:00+00:00"
+    },
+    "data/bathy-candidate.geojson": {
+      "sha256": "f979c887e40501ae088d4ab8f34febaa0f9133fc4435b5ad1444e288a1623769",
+      "bytes": 1750966,
+      "cycle": null,
+      "generated": "2026-12-26T09:51:43.539106+00:00",
+      "run": null
+    },
+    "rct-core.js": {
+      "sha256": "2fefb849ad5d931b8c6242bce031bc7fffe848dd61e2697b762ac6718ac31a3e",
+      "bytes": 26683,
+      "cycle": null,
+      "generated": null,
+      "run": null
+    }
+  },
+  "base_sites": 9,
+  "base_valid_times": 145,
+  "first_valid": "2027-01-01T12:00:00+00:00",
+  "last_valid": "2027-01-07T12:00:00+00:00",
+  "bathy_nodes": 1686,
+  "bathy_same_cycle": true,
+  "probabilities_archived": false,
+  "notes": "Input snapshot only. Forecast availability is no earlier than captured_at. Browser CO-OPS/NDFD, shoreline geometry and manual settings are not archived here; do not score reconstructed predictions as issued forecasts.",
+  "identity": "4f4697eaaa44150b7507d41009865856c9b688e7802ca7489268dfc3e713cc27"
+}
